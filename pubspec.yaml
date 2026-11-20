@@ -1,0 +1,55 @@
+name: sport_match
+description: "Aplikacja mobilna do organizacji amatorskich wydarzeń sportowych w Krakowie."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Firebase
+  firebase_core: ^3.14.0
+  firebase_auth: ^5.5.0
+  cloud_firestore: ^5.6.0
+  firebase_storage: ^12.4.0
+  firebase_messaging: ^15.1.0
+
+  # Maps
+  google_maps_flutter: ^2.12.0
+  geolocator: ^14.0.0
+  geocoding: ^4.0.0
+
+  # State Management
+  riverpod: ^2.6.1
+  flutter_riverpod: ^2.6.1
+
+  # UI / Chat
+  flutter_chat_ui: ^2.0.0
+  flutter_chat_types: ^3.0.0
+
+  # Media
+  cached_network_image: ^3.4.1
+  image_picker: ^1.1.2
+
+  # Utilities
+  flutter_dotenv: ^5.1.0
+  intl: ^0.19.0
+  permission_handler: ^12.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/.env
+    - assets/images/
