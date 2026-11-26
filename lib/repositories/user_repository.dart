@@ -27,7 +27,23 @@ class UserRepository {
       photoURL: user.photoURL ?? '',
       createdAt: now,
       lastActive: now,
+      verified: user.emailVerified, // true for Google sign-in, false for fresh email registration
     ).toMap());
+  }
+
+  /// Re-reads the Auth user and mirrors emailVerified into users/{uid}.verified.
+  /// Also refreshes the ID token so Firestore rules (token.email_verified) see the change.
+  /// Returns the current verified state.
+  Future<bool> syncVerified() async {
+    final auth = FirebaseAuth.instance;
+    await auth.currentUser?.reload();
+    final user = auth.currentUser;
+    if (user == null || !user.emailVerified) return false;
+    await user.getIdToken(true);
+    final ref = _doc(user.uid);
+    final snap = await ref.get();
+    if (snap.exists && snap.data()?['verified'] != true) await ref.update({'verified': true});
+    return true;
   }
 
   Future<void> updateProfile(

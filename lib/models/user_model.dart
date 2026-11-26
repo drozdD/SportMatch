@@ -61,6 +61,8 @@ class AppUser {
   final DateTime lastActive;
   final UserRating rating;
   final UserStats stats;
+  /// Mirrors Firebase Auth emailVerified (Google accounts are always verified); only verified users may add venues/events.
+  final bool verified;
 
   AppUser({
     required this.uid,
@@ -74,6 +76,7 @@ class AppUser {
     required this.lastActive,
     this.rating = const UserRating(),
     this.stats = const UserStats(),
+    this.verified = false,
   });
 
   factory AppUser.fromFirestore(DocumentSnapshot doc) {
@@ -90,6 +93,7 @@ class AppUser {
       lastActive: (data['lastActive'] as Timestamp?)?.toDate() ?? DateTime.now(),
       rating: UserRating.fromMap(data['rating'] as Map<String, dynamic>? ?? {}),
       stats: UserStats.fromMap(data['stats'] as Map<String, dynamic>? ?? {}),
+      verified: data['verified'] as bool? ?? false,
     );
   }
 
@@ -105,6 +109,7 @@ class AppUser {
       'lastActive': Timestamp.fromDate(lastActive),
       'rating': rating.toMap(),
       'stats': stats.toMap(),
+      'verified': verified,
     };
   }
 }

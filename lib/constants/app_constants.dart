@@ -2,6 +2,8 @@ class AppConstants {
   static const String appName = 'SportMatch';
   static const String defaultCity = 'Kraków';
   static const double defaultRadiusKm = 10.0;
+  static const double krakowLat = 50.0647;
+  static const double krakowLng = 19.9450;
   static const int defaultEventWindowDays = 7;
   static const int chatMessageLimit = 50;
   static const int maxMessageLength = 500;

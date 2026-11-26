@@ -2,6 +2,14 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 
 enum VenueType { indoor, outdoor, flexible }
 
+extension VenueTypeLabel on VenueType {
+  String get label => switch (this) {
+        VenueType.indoor => 'Hala / wnętrze',
+        VenueType.outdoor => 'Na zewnątrz',
+        VenueType.flexible => 'Dowolne miejsce',
+      };
+}
+
 class LocationPoint {
   final double latitude;
   final double longitude;

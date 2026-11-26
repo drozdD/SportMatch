@@ -7,7 +7,9 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../constants/app_constants.dart';
 import '../../core/widgets/nav_fab.dart';
+import '../../core/widgets/sports_picker.dart';
 import '../../core/widgets/success_snack.dart';
+import '../../core/widgets/verification_banner.dart';
 import '../../models/user_model.dart';
 import '../../repositories/user_repository.dart';
 import '../../utils/validation_utils.dart';
@@ -27,7 +29,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _uid = FirebaseAuth.instance.currentUser!.uid;
   final _nameController = TextEditingController();
   final _ageController = TextEditingController();
-  final _customSportController = TextEditingController();
 
   bool _editing = false;
   bool _saving = false;
@@ -39,7 +40,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void dispose() {
     _nameController.dispose();
     _ageController.dispose();
-    _customSportController.dispose();
     super.dispose();
   }
 
@@ -55,25 +55,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Future<void> _pickPhoto() async {
     final file = await ImagePicker().pickImage(source: ImageSource.gallery, maxWidth: 800, imageQuality: 80);
     if (file != null) setState(() => _newPhoto = file);
-  }
-
-  void _addCustomSport() {
-    final text = _customSportController.text.trim();
-    if (text.length < 2 || text.length > 30) {
-      _snack('Nazwa sportu: 2-30 znaków');
-      return;
-    }
-    final lower = text.toLowerCase();
-    final taken = _sports.any((s) => AppConstants.sportLabel(s).toLowerCase() == lower) ||
-        AppConstants.sports.values.any((l) => l.toLowerCase() == lower);
-    if (taken) {
-      _snack('Ten sport jest już na liście');
-      return;
-    }
-    setState(() {
-      _sports.add(text);
-      _customSportController.clear();
-    });
   }
 
   Future<void> _save(AppUser user) async {
@@ -138,7 +119,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 _editing ? 'Edytuj profil' : 'Profil',
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              VerificationBanner(onVerified: () => setState(() {})),
+              const SizedBox(height: 8),
               Center(
                 child: GestureDetector(
                   onTap: _editing ? _pickPhoto : null,
@@ -213,7 +196,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildForm(AppUser user) {
-    final available = AppConstants.sports.entries.where((e) => !_sports.contains(e.key)).toList();
     return Form(
       key: _formKey,
       child: Column(
@@ -251,47 +233,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           const SizedBox(height: 24),
           Text('Sporty', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
-          InputDecorator(
-            decoration: const InputDecoration(labelText: 'Wybierz sport z listy'),
-            child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
-                value: null, // always reset: the picked sport moves to the chips below
-                isDense: true,
-                isExpanded: true,
-                items: [
-                  for (final e in available) DropdownMenuItem(value: e.key, child: Text(e.value)),
-                ],
-                onChanged: (v) => setState(() => _sports.add(v!)),
-              ),
-            ),
-          ),
-          if (_sports.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
-                for (final s in _sports)
-                  InputChip(
-                    label: Text(AppConstants.sportLabel(s)),
-                    onDeleted: () => setState(() => _sports.remove(s)),
-                  ),
-              ],
-            ),
-          ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _customSportController,
-                  decoration: const InputDecoration(labelText: 'Dodaj własny sport'),
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _addCustomSport(),
-                ),
-              ),
-              IconButton(onPressed: _addCustomSport, icon: const Icon(Icons.add)),
-            ],
-          ),
+          SportsPicker(value: _sports, onChanged: (v) => setState(() => _sports = v)),
           const SizedBox(height: 24),
           ElevatedButton.icon(
             onPressed: _saving ? null : () => _save(user),

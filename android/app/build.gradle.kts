@@ -1,3 +1,11 @@
+import java.util.Properties
+
+// Maps key lives in android/secrets.properties (gitignored); see secrets.properties.example.
+val secrets = Properties().apply {
+    val file = rootProject.file("secrets.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
@@ -29,6 +37,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["MAPS_API_KEY"] = secrets.getProperty("MAPS_API_KEY")?.takeIf { it.isNotBlank() }
+            ?: throw GradleException("Missing MAPS_API_KEY: copy android/secrets.properties.example to android/secrets.properties and paste your Android Maps key")
     }
 
     buildTypes {

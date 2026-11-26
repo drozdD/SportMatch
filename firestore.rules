@@ -4,7 +4,19 @@ service cloud.firestore {
     // Profiles: any signed-in user can read; only the owner can create/update; no deletes.
     match /users/{uid} {
       allow read: if request.auth != null;
-      allow create, update: if request.auth != null && request.auth.uid == uid;
+      // `verified` may only mirror the Auth token's email_verified, so users cannot self-verify.
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                            && request.resource.data.get('verified', false) == request.auth.token.email_verified;
+    }
+    // Venues: only email-verified users add; only the creator edits/deletes.
+    // MVP shortcut: the venue's own `verified` flag is not enforced, so a creator could mark their own venue verified.
+    match /venues/{venueId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.auth.token.email_verified == true
+                    && request.resource.data.createdBy == request.auth.uid;
+      allow update: if request.auth != null && resource.data.createdBy == request.auth.uid
+                    && request.resource.data.createdBy == resource.data.createdBy;
+      allow delete: if request.auth != null && resource.data.createdBy == request.auth.uid;
     }
     // Other collections stay closed until their features are built.
   }

@@ -32,12 +32,14 @@ class _LoginScreenState extends State<LoginScreen> {
           password: _passwordController.text,
         );
       } else {
-        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+        final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
           email: _emailController.text,
           password: _passwordController.text,
         );
+        await cred.user!.sendEmailVerification();
       }
       await UserRepository().ensureUserDoc(FirebaseAuth.instance.currentUser!);
+      await UserRepository().syncVerified();
       if (!mounted) return;
       Navigator.pushReplacementNamed(context, '/home');
     } on FirebaseAuthException catch (e) {
