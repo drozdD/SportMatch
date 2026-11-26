@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/nav_fab.dart';
+
 class EventDetailScreen extends StatefulWidget {
   const EventDetailScreen({super.key});
 
@@ -10,17 +12,11 @@ class EventDetailScreen extends StatefulWidget {
 class _EventDetailScreenState extends State<EventDetailScreen> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Szczegóły wydarzenia'),
+    return const Scaffold(
+      body: SafeArea(
+        child: Center(child: Text('Szczegóły wydarzenia - do wdrożenia')),
       ),
-      body: const Center(
-        child: Text('Szczegóły wydarzenia - do wdrożenia'),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: NavFab(),
     );
   }
 }

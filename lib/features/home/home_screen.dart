@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/nav_fab.dart';
+
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -10,24 +12,26 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SportMatch'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.person),
-            tooltip: 'Profil',
-            onPressed: () => Navigator.pushNamed(context, '/profile'),
-          ),
-        ],
+      body: SafeArea(
+        child: Stack(
+          children: [
+            const Center(child: Text('Ekran główny - mapa wydarzeń')),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                'SportMatch',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      color: scheme.primary,
+                      fontWeight: FontWeight.w800,
+                    ),
+              ),
+            ),
+          ],
+        ),
       ),
-      body: const Center(
-        child: Text('Ekran główny - mapa wydarzeń'),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: const NavFab(),
     );
   }
 }

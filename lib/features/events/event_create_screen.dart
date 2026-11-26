@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/widgets/nav_fab.dart';
+
 class EventCreateScreen extends StatefulWidget {
   const EventCreateScreen({super.key});
 
@@ -40,15 +42,18 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Utwórz wydarzenie')),
-      body: SingleChildScrollView(
+      floatingActionButton: const NavFab(),
+      body: SafeArea(
+        child: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 96), // bottom room for the FAB menu
           child: Form(
             key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text('Utwórz wydarzenie', style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 24),
                 TextFormField(
                   controller: _titleController,
                   decoration: const InputDecoration(labelText: 'Tytuł wydarzenia'),
@@ -131,6 +136,7 @@ class _EventCreateScreenState extends State<EventCreateScreen> {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

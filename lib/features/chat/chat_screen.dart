@@ -38,16 +38,9 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Czat'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.more_vert),
-            onPressed: () {},
-          ),
-        ],
-      ),
-      body: Column(
+      // No NavFab here: it would cover the send button. Back = system back; revisit when chat is built.
+      body: SafeArea(
+        child: Column(
         children: [
           Expanded(
             child: ListView.builder(
@@ -80,6 +73,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           ),
         ],
+        ),
       ),
     );
   }

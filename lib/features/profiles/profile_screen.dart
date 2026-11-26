@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../constants/app_constants.dart';
+import '../../core/widgets/nav_fab.dart';
+import '../../core/widgets/success_snack.dart';
 import '../../models/user_model.dart';
 import '../../repositories/user_repository.dart';
 import '../../utils/validation_utils.dart';
@@ -89,6 +91,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
       if (!mounted) return;
       setState(() => _editing = false);
+      showSuccessSnack(context, 'Profil zapisany');
     } catch (e) {
       _snack('Nie udało się zapisać profilu: $e');
     } finally {
@@ -114,31 +117,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Profil')),
-            body: Center(child: Text('Błąd ładowania profilu: ${snapshot.error}')),
+            body: SafeArea(child: Center(child: Text('Błąd ładowania profilu: ${snapshot.error}'))),
+            floatingActionButton: const NavFab(),
           );
         }
         final user = snapshot.data;
         if (user == null) {
           return Scaffold(
-            appBar: AppBar(title: const Text('Profil')),
-            body: const Center(child: CircularProgressIndicator()),
+            body: const SafeArea(child: Center(child: CircularProgressIndicator())),
+            floatingActionButton: const NavFab(),
           );
         }
         return Scaffold(
-          appBar: AppBar(
-            title: Text(_editing ? 'Edytuj profil' : 'Profil'),
-            actions: [
-              if (_editing)
-                TextButton(
-                  onPressed: _saving ? null : () => setState(() => _editing = false),
-                  child: const Text('Anuluj'),
-                ),
-            ],
-          ),
-          body: ListView(
-            padding: const EdgeInsets.all(24),
+          floatingActionButton: const NavFab(),
+          body: SafeArea(
+            child: ListView(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 96), // bottom room for the FAB menu
             children: [
+              Text(
+                _editing ? 'Edytuj profil' : 'Profil',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 24),
               Center(
                 child: GestureDetector(
                   onTap: _editing ? _pickPhoto : null,
@@ -167,18 +167,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               _editing ? _buildForm(user) : _buildView(user),
             ],
           ),
-          floatingActionButton: _editing
-              ? FloatingActionButton.extended(
-                  onPressed: _saving ? null : () => _save(user),
-                  icon: _saving
-                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.check),
-                  label: const Text('Zapisz'),
-                )
-              : FloatingActionButton(
-                  onPressed: () => _startEditing(user),
-                  child: const Icon(Icons.edit),
-                ),
+          ),
         );
       },
     );
@@ -213,6 +202,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 spacing: 8,
                 children: [for (final s in user.sports) Chip(label: Text(AppConstants.sportLabel(s)))],
               ),
+        const SizedBox(height: 24),
+        ElevatedButton.icon(
+          onPressed: () => _startEditing(user),
+          icon: const Icon(Icons.edit),
+          label: const Text('Edytuj profil'),
+        ),
       ],
     );
   }
@@ -297,7 +292,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               IconButton(onPressed: _addCustomSport, icon: const Icon(Icons.add)),
             ],
           ),
-          const SizedBox(height: 72), // room for the FAB
+          const SizedBox(height: 24),
+          ElevatedButton.icon(
+            onPressed: _saving ? null : () => _save(user),
+            icon: _saving
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                : const Icon(Icons.check),
+            label: const Text('Zapisz'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: _saving ? null : () => setState(() => _editing = false),
+            child: const Text('Anuluj'),
+          ),
         ],
       ),
     );

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../core/widgets/nav_fab.dart';
+
 enum VenueType { indoor, outdoor, flexible }
 
 class VenueDetailScreen extends StatefulWidget {
@@ -45,12 +47,17 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Dodaj miejsce')),
-      body: SingleChildScrollView(
+      floatingActionButton: const NavFab(),
+      body: SafeArea(
+        child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 96), // bottom room for the FAB menu
         child: Form(
           key: _formKey,
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text('Dodaj miejsce', style: Theme.of(context).textTheme.headlineSmall),
+              const SizedBox(height: 24),
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(labelText: 'Nazwa miejsca'),
@@ -97,13 +104,16 @@ class _VenueDetailScreenState extends State<VenueDetailScreen> {
                   });
                 },
               )),
+              const SizedBox(height: 24),
+              ElevatedButton.icon(
+                onPressed: () {}, // TODO: save venue (venues feature)
+                icon: const Icon(Icons.save),
+                label: const Text('Zapisz miejsce'),
+              ),
             ],
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {},
-        child: const Icon(Icons.save),
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
 import 'features/home/home_screen.dart';
 import 'features/auth/login_screen.dart';
+import 'features/events/event_create_screen.dart';
 import 'features/events/event_detail_screen.dart';
 import 'features/profiles/profile_screen.dart';
 import 'features/venues/venue_detail_screen.dart';
@@ -24,6 +25,7 @@ class SportMatchApp extends StatelessWidget {
         '/home': (context) => const HomeScreen(),
         '/profile': (context) => const ProfileScreen(),
         '/event': (context) => const EventDetailScreen(),
+        '/event/create': (context) => const EventCreateScreen(),
         '/venue': (context) => VenueDetailScreen(venueId: ''),
       },
     );

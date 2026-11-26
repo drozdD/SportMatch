@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../core/widgets/success_snack.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/user_repository.dart';
 
@@ -73,9 +74,8 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await AuthRepository().sendPasswordResetEmail(email);
       // Firebase answers the same for unknown emails (enumeration protection), so keep the wording neutral.
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Jeśli konto istnieje, wysłaliśmy link do resetu hasła')),
-      );
+      if (!mounted) return;
+      showSuccessSnack(context, 'Jeśli konto istnieje, wysłaliśmy link do resetu hasła');
     } on FirebaseAuthException catch (e) {
       messenger.showSnackBar(
         SnackBar(content: Text('Błąd resetu hasła: ${e.message}')),
@@ -94,12 +94,26 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(_isLoggingIn ? 'Logowanie' : 'Rejestracja')),
-      body: Padding(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
         padding: const EdgeInsets.all(24.0),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            Text(
+              'SportMatch',
+              style: Theme.of(context).textTheme.displaySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _isLoggingIn ? 'Logowanie' : 'Rejestracja',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 32),
             TextFormField(
               controller: _emailController,
               decoration: const InputDecoration(labelText: 'Email'),
@@ -143,6 +157,8 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Text(_isLoggingIn ? 'Nie masz konta? Zarejestruj się' : 'Masz konto? Zaloguj się'),
             ),
           ],
+        ),
+          ),
         ),
       ),
     );
