@@ -4,6 +4,7 @@ import 'core/theme/app_theme.dart';
 import 'features/home/home_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/events/event_detail_screen.dart';
+import 'features/profiles/profile_screen.dart';
 import 'features/venues/venue_detail_screen.dart';
 
 class SportMatchApp extends StatelessWidget {
@@ -21,6 +22,7 @@ class SportMatchApp extends StatelessWidget {
       routes: {
         '/login': (context) => const LoginScreen(),
         '/home': (context) => const HomeScreen(),
+        '/profile': (context) => const ProfileScreen(),
         '/event': (context) => const EventDetailScreen(),
         '/venue': (context) => VenueDetailScreen(venueId: ''),
       },

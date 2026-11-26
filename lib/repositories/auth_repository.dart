@@ -1,9 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
-abstract class AuthRepository {
+class AuthRepository {
   final FirebaseAuth _auth = FirebaseAuth.instance;
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
 
   User? getCurrentUser() => _auth.currentUser;
 
@@ -17,18 +16,24 @@ abstract class AuthRepository {
     return await _auth.createUserWithEmailAndPassword(email: email, password: password);
   }
 
-  Future<void> signOut() async => await _auth.signOut();
+  /// Returns null when the user closes the Google account picker.
+  Future<UserCredential?> signInWithGoogle() async {
+    try {
+      final account = await GoogleSignIn.instance.authenticate();
+      final credential = GoogleAuthProvider.credential(idToken: account.authentication.idToken);
+      return await _auth.signInWithCredential(credential);
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return null;
+      rethrow;
+    }
+  }
+
+  Future<void> signOut() async {
+    await GoogleSignIn.instance.signOut();
+    await _auth.signOut();
+  }
 
   Future<void> sendPasswordResetEmail(String email) async {
     await _auth.sendPasswordResetEmail(email: email);
-  }
-
-  Stream<Map<String, dynamic>> getUserProfile(String uid) {
-    return _db.collection('users').doc(uid).snapshots()
-        .map((snapshot) => snapshot.data() as Map<String, dynamic>? ?? {});
-  }
-
-  Future<void> updateUserProfile(String uid, Map<String, dynamic> data) async {
-    await _db.collection('users').doc(uid).update(data);
   }
 }

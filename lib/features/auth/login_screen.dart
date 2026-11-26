@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../repositories/auth_repository.dart';
+import '../../repositories/user_repository.dart';
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({Key? key}) : super(key: key);
 
@@ -33,10 +36,49 @@ class _LoginScreenState extends State<LoginScreen> {
           password: _passwordController.text,
         );
       }
+      await UserRepository().ensureUserDoc(FirebaseAuth.instance.currentUser!);
+      if (!mounted) return;
       Navigator.pushReplacementNamed(context, '/home');
     } on FirebaseAuthException catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Błąd logowania: ${e.message}')),
+      );
+    }
+  }
+
+  Future<void> _signInWithGoogle() async {
+    try {
+      final result = await AuthRepository().signInWithGoogle();
+      if (result == null || !mounted) return; // user cancelled
+      await UserRepository().ensureUserDoc(result.user!);
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, '/home');
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Błąd logowania przez Google: $e')),
+      );
+    }
+  }
+
+  Future<void> _resetPassword() async {
+    final email = _emailController.text.trim();
+    final messenger = ScaffoldMessenger.of(context);
+    if (!_isValidEmail(email)) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Wpisz poprawny adres email, aby zresetować hasło')),
+      );
+      return;
+    }
+    try {
+      await AuthRepository().sendPasswordResetEmail(email);
+      // Firebase answers the same for unknown emails (enumeration protection), so keep the wording neutral.
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Jeśli konto istnieje, wysłaliśmy link do resetu hasła')),
+      );
+    } on FirebaseAuthException catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Błąd resetu hasła: ${e.message}')),
       );
     }
   }
@@ -76,10 +118,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       ? 'Hasło musi mieć min. 6 znaków'
                       : null,
             ),
+            if (_isLoggingIn)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _resetPassword,
+                  child: const Text('Zapomniałem hasła'),
+                ),
+              ),
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: _signIn,
               child: Text(_isLoggingIn ? 'Zaloguj się' : 'Zarejestruj się'),
+            ),
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: _signInWithGoogle,
+              icon: const Icon(Icons.login),
+              label: const Text('Zaloguj się przez Google'),
             ),
             const SizedBox(height: 16),
             OutlinedButton(
