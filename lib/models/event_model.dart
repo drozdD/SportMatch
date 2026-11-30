@@ -94,7 +94,9 @@ class Event {
   final DateTime endTime;
   final int maxParticipants;
   final int minParticipants;
-  final List<String> currentParticipants;
+  final int level; // advancement 1-3 (amateur, semi-advanced, advanced); 0 = not set
+  final List<String> currentParticipants; // accepted players, organizer included
+  final List<String> pendingParticipants; // join requests waiting for the organizer
   final int participantCount;
   final CostSharing costSharing;
   final bool isRecurring;
@@ -118,7 +120,9 @@ class Event {
     required this.endTime,
     required this.maxParticipants,
     this.minParticipants = 2,
+    this.level = 0,
     required this.currentParticipants,
+    this.pendingParticipants = const [],
     required this.participantCount,
     required this.costSharing,
     required this.isRecurring,
@@ -127,6 +131,11 @@ class Event {
     required this.createdAt,
     required this.updatedAt,
   });
+
+  static const levelLabels = ['', 'Amator', 'Średniozaawansowany', 'Zaawansowany'];
+
+  bool get isFull => maxParticipants > 0 && participantCount >= maxParticipants;
+  bool get hasStarted => !startTime.isAfter(DateTime.now());
 
   factory Event.fromFirestore(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
@@ -145,7 +154,9 @@ class Event {
       endTime: (data['endTime'] as Timestamp).toDate(),
       maxParticipants: (data['maxParticipants'] as num?)?.toInt() ?? 10,
       minParticipants: (data['minParticipants'] as num?)?.toInt() ?? 2,
+      level: (data['level'] as num?)?.toInt() ?? 0,
       currentParticipants: List<String>.from(data['currentParticipants'] ?? []),
+      pendingParticipants: List<String>.from(data['pendingParticipants'] ?? []),
       participantCount: (data['participantCount'] as num?)?.toInt() ?? 0,
       costSharing: CostSharing.fromMap(data['costSharing'] as Map<String, dynamic>?),
       isRecurring: data['isRecurring'] as bool? ?? false,
@@ -176,7 +187,9 @@ class Event {
       'endTime': Timestamp.fromDate(endTime),
       'maxParticipants': maxParticipants,
       'minParticipants': minParticipants,
+      'level': level,
       'currentParticipants': currentParticipants,
+      'pendingParticipants': pendingParticipants,
       'participantCount': participantCount,
       'costSharing': costSharing.toMap(),
       'isRecurring': isRecurring,

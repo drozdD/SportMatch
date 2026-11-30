@@ -64,6 +64,21 @@ class UserRepository {
     });
   }
 
+  Future<void> toggleInterested(String uid, String eventId, {required bool on}) =>
+      _doc(uid).update({'interestedEvents': on ? FieldValue.arrayUnion([eventId]) : FieldValue.arrayRemove([eventId])});
+
+  /// Profiles by uid (missing ones are skipped); chunks of 30 because of the whereIn limit.
+  Future<Map<String, AppUser>> getUsers(List<String> uids) async {
+    final out = <String, AppUser>{};
+    for (var i = 0; i < uids.length; i += 30) {
+      final snap = await _db.collection('users').where(FieldPath.documentId, whereIn: uids.sublist(i, (i + 30).clamp(0, uids.length))).get();
+      for (final d in snap.docs) {
+        out[d.id] = AppUser.fromFirestore(d);
+      }
+    }
+    return out;
+  }
+
   /// Uploads to users/{uid}/avatar.jpg and returns the download URL.
   Future<String> uploadAvatar(String uid, XFile file) async {
     final ref = _storage.ref('users/$uid/avatar.jpg');

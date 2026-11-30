@@ -63,6 +63,8 @@ class AppUser {
   final UserStats stats;
   /// Mirrors Firebase Auth emailVerified (Google accounts are always verified); only verified users may add venues/events.
   final bool verified;
+  /// Ids of events the user bookmarked ("interested"); read by the future "my events" screen.
+  final List<String> interestedEvents;
 
   AppUser({
     required this.uid,
@@ -77,6 +79,7 @@ class AppUser {
     this.rating = const UserRating(),
     this.stats = const UserStats(),
     this.verified = false,
+    this.interestedEvents = const [],
   });
 
   factory AppUser.fromFirestore(DocumentSnapshot doc) {
@@ -94,6 +97,7 @@ class AppUser {
       rating: UserRating.fromMap(data['rating'] as Map<String, dynamic>? ?? {}),
       stats: UserStats.fromMap(data['stats'] as Map<String, dynamic>? ?? {}),
       verified: data['verified'] as bool? ?? false,
+      interestedEvents: List<String>.from(data['interestedEvents'] ?? []),
     );
   }
 
@@ -110,6 +114,7 @@ class AppUser {
       'rating': rating.toMap(),
       'stats': stats.toMap(),
       'verified': verified,
+      'interestedEvents': interestedEvents,
     };
   }
 }

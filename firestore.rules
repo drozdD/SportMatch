@@ -13,6 +13,31 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow write: if false;
     }
+    // Events: anyone signed in reads; only verified users create (as organizer); the organizer manages everything.
+    // Other users may only touch the participant lists, and only for their own uid (join request / cancel / leave).
+    match /events/{eventId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+                    && request.resource.data.organizerId == request.auth.uid
+                    && request.auth.token.email_verified == true
+                    && request.resource.data.title is string && request.resource.data.title.size() > 0
+                    && request.resource.data.description is string && request.resource.data.description.size() > 0;
+      allow update: if request.auth != null && (
+        (resource.data.organizerId == request.auth.uid && request.resource.data.organizerId == resource.data.organizerId)
+        || (
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['pendingParticipants', 'currentParticipants', 'participantCount', 'updatedAt'])
+          && request.resource.data.participantCount == request.resource.data.currentParticipants.size()
+          // pending: only this user's own uid may be added or removed
+          && request.resource.data.pendingParticipants.toSet().difference(resource.data.pendingParticipants.toSet()).hasOnly([request.auth.uid])
+          && resource.data.pendingParticipants.toSet().difference(request.resource.data.pendingParticipants.toSet()).hasOnly([request.auth.uid])
+          // current: this user may only remove themselves
+          && request.resource.data.currentParticipants.toSet().difference(resource.data.currentParticipants.toSet()).size() == 0
+          && resource.data.currentParticipants.toSet().difference(request.resource.data.currentParticipants.toSet()).hasOnly([request.auth.uid])
+        )
+      );
+      allow delete: if request.auth != null && resource.data.organizerId == request.auth.uid;
+    }
     // Other collections stay closed until their features are built.
   }
 }

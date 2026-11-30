@@ -181,13 +181,15 @@ class _LocationPickerState extends State<LocationPicker> {
       children: [
         Text('Lokalizacja', style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 8),
-        SegmentedButton<_Mode>(
-          segments: const [
-            ButtonSegment(value: _Mode.venue, label: Text('Z listy miejsc')),
-            ButtonSegment(value: _Mode.custom, label: Text('Własny adres')),
-          ],
-          selected: {_mode},
-          onSelectionChanged: (s) => _setMode(s.first),
+        Center(
+          child: SegmentedButton<_Mode>(
+            segments: const [
+              ButtonSegment(value: _Mode.venue, label: Text('Z listy miejsc')),
+              ButtonSegment(value: _Mode.custom, label: Text('Własny adres')),
+            ],
+            selected: {_mode},
+            onSelectionChanged: (s) => _setMode(s.first),
+          ),
         ),
         const SizedBox(height: 12),
         if (_mode == _Mode.venue) _buildVenueMode() else _buildCustomMode(),
