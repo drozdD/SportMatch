@@ -49,3 +49,7 @@ app.*.map.json
 
 # Local secrets (API keys)
 /ios/Flutter/Secrets.xcconfig
+
+# Firebase admin key for tools/seed_venues.py
+/tools/service-account.json
+

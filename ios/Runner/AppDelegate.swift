@@ -16,5 +16,13 @@ import GoogleMaps
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    // Maps key (Secrets.xcconfig) + bundle id header, needed to use the iOS-restricted key for REST calls (Places).
+    let channel = FlutterMethodChannel(name: "pl.sportmatch/keys", binaryMessenger: engineBridge.applicationRegistrar.messenger())
+    channel.setMethodCallHandler { _, result in
+      result([
+        "key": Bundle.main.object(forInfoDictionaryKey: "GMSApiKey") as? String ?? "",
+        "headers": ["X-Ios-Bundle-Identifier": Bundle.main.bundleIdentifier ?? ""],
+      ])
+    }
   }
 }

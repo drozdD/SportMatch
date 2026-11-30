@@ -6,8 +6,6 @@ import 'features/auth/login_screen.dart';
 import 'features/events/event_create_screen.dart';
 import 'features/events/event_detail_screen.dart';
 import 'features/profiles/profile_screen.dart';
-import 'features/venues/venue_add_screen.dart';
-import 'features/venues/venues_list_screen.dart';
 
 class SportMatchApp extends StatelessWidget {
   const SportMatchApp({super.key});
@@ -27,8 +25,6 @@ class SportMatchApp extends StatelessWidget {
         '/profile': (context) => const ProfileScreen(),
         '/event': (context) => const EventDetailScreen(),
         '/event/create': (context) => const EventCreateScreen(),
-        '/venues': (context) => const VenuesListScreen(),
-        '/venue/add': (context) => const VenueAddScreen(),
       },
     );
   }

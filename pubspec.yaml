@@ -38,11 +38,12 @@ dependencies:
   image_picker: ^1.1.2
 
   # Utilities
-  flutter_dotenv: ^5.1.0
   intl: ^0.19.0
   permission_handler: ^12.0.0
   google_sign_in: ^7.2.0
   google_fonts: ^8.2.1
+  http: ^1.6.0
+  flutter_svg: ^2.5.1
 
 dev_dependencies:
   flutter_test:
@@ -53,5 +54,5 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/.env
     - assets/images/
+    - assets/sports/

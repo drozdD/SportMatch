@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../constants/app_constants.dart';
+import 'sport_icon.dart';
 
-/// Dropdown of predefined sports + free-text "own sport"; picked sports show as removable chips.
-/// Values are predefined ids or the user's own text (see AppConstants.sportLabel).
+/// Type-ahead sport field: suggestions from the predefined list (with icons) as you type, or add your own text.
+/// Picked sports show as removable chips. Values are predefined ids or the user's own text (see AppConstants.sportLabel).
 class SportsPicker extends StatefulWidget {
   final List<String> value;
   final ValueChanged<List<String>> onChanged;
@@ -15,49 +16,91 @@ class SportsPicker extends StatefulWidget {
 }
 
 class _SportsPickerState extends State<SportsPicker> {
-  final _customController = TextEditingController();
+  final _controller = TextEditingController();
+  final _focus = FocusNode();
 
   @override
   void dispose() {
-    _customController.dispose();
+    _controller.dispose();
+    _focus.dispose();
     super.dispose();
-  }
-
-  void _addCustom() {
-    final text = _customController.text.trim();
-    if (text.length < 2 || text.length > 30) {
-      _snack('Nazwa sportu: 2-30 znaków');
-      return;
-    }
-    final lower = text.toLowerCase();
-    final taken = widget.value.any((s) => AppConstants.sportLabel(s).toLowerCase() == lower) ||
-        AppConstants.sports.values.any((l) => l.toLowerCase() == lower);
-    if (taken) {
-      _snack('Ten sport jest już na liście');
-      return;
-    }
-    widget.onChanged([...widget.value, text]);
-    _customController.clear();
   }
 
   void _snack(String text) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
+  /// Adds the typed text: a predefined sport when it matches a label exactly, otherwise a custom one.
+  void _add([String? picked]) {
+    final text = (picked ?? _controller.text).trim();
+    if (text.length < 2 || text.length > 30) return _snack('Nazwa sportu: 2-30 znaków');
+    final lower = text.toLowerCase();
+    final id = AppConstants.sports.entries.where((e) => e.value.toLowerCase() == lower).map((e) => e.key).firstOrNull;
+    final value = id ?? text;
+    if (widget.value.any((s) => AppConstants.sportLabel(s).toLowerCase() == lower)) return _snack('Ten sport jest już dodany');
+    widget.onChanged([...widget.value, value]);
+    _controller.clear();
+    _focus.unfocus();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final available = AppConstants.sports.entries.where((e) => !widget.value.contains(e.key)).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        InputDecorator(
-          decoration: const InputDecoration(labelText: 'Wybierz sport z listy'),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: null, // always reset: the picked sport moves to the chips below
-              isDense: true,
-              isExpanded: true,
-              items: [for (final e in available) DropdownMenuItem(value: e.key, child: Text(e.value))],
-              onChanged: (v) => widget.onChanged([...widget.value, v!]),
+        Row(
+          children: [
+            Expanded(
+              child: RawAutocomplete<MapEntry<String, String>>(
+                textEditingController: _controller,
+                focusNode: _focus,
+                displayStringForOption: (o) => o.value,
+                optionsBuilder: (text) {
+                  final q = text.text.trim().toLowerCase();
+                  if (q.isEmpty) return const Iterable.empty();
+                  return AppConstants.sports.entries
+                      .where((e) => !widget.value.contains(e.key) && e.value.toLowerCase().contains(q));
+                },
+                onSelected: (o) => _add(o.value),
+                fieldViewBuilder: (context, controller, focusNode, onSubmitted) => TextField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  decoration: const InputDecoration(labelText: 'Dodaj sport'),
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _add(),
+                ),
+                optionsViewBuilder: (context, onSelected, options) => Align(
+                  alignment: Alignment.topLeft,
+                  child: Material(
+                    elevation: 4,
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxHeight: 240, maxWidth: 320),
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        shrinkWrap: true,
+                        children: [
+                          for (final o in options)
+                            ListTile(
+                              dense: true,
+                              leading: SportIcon(o.key),
+                              title: Text(o.value),
+                              onTap: () => onSelected(o),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
+            IconButton(tooltip: 'Dodaj sport', onPressed: _add, icon: const Icon(Icons.add)),
+          ],
+        ),
+        // Outside the Row: a helper text inside the field made the + button centre on field + text.
+        Padding(
+          padding: const EdgeInsets.only(top: 4, left: 16),
+          child: Text(
+            'Zacznij pisać, aby zobaczyć podpowiedzi, lub wpisz własny sport',
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
         if (widget.value.isNotEmpty) ...[
@@ -67,26 +110,13 @@ class _SportsPickerState extends State<SportsPicker> {
             children: [
               for (final s in widget.value)
                 InputChip(
+                  avatar: SportIcon(s, size: 18),
                   label: Text(AppConstants.sportLabel(s)),
                   onDeleted: () => widget.onChanged(widget.value.where((x) => x != s).toList()),
                 ),
             ],
           ),
         ],
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _customController,
-                decoration: const InputDecoration(labelText: 'Dodaj własny sport'),
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _addCustom(),
-              ),
-            ),
-            IconButton(tooltip: 'Dodaj sport', onPressed: _addCustom, icon: const Icon(Icons.add)),
-          ],
-        ),
       ],
     );
   }

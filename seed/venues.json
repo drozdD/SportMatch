@@ -1,0 +1,10 @@
+[
+  {"name": "Hala Orlik", "type": "indoor", "address": "ul. Kalinowszczyzna 10, Kraków", "city": "Kraków", "location": {"latitude": 50.0617, "longitude": 19.9372}, "photos": []},
+  {"name": "Boisko Orlinka", "type": "outdoor", "address": "ul. Kopernika 35, Kraków", "city": "Kraków", "location": {"latitude": 50.0593, "longitude": 19.9521}, "photos": []},
+  {"name": "Park Jordana - trasa biegowa", "type": "flexible", "address": "Park Jordana, Kraków", "city": "Kraków", "location": {"latitude": 50.0547, "longitude": 19.9456}, "photos": []},
+  {"name": "Błonia Krakowskie", "type": "outdoor", "address": "Błonia, Kraków", "city": "Kraków", "location": {"latitude": 50.0614, "longitude": 19.9112}, "photos": []},
+  {"name": "Bulwary Wiślane", "type": "outdoor", "address": "Bulwar Czerwieński, Kraków", "city": "Kraków", "location": {"latitude": 50.0540, "longitude": 19.9305}, "photos": []},
+  {"name": "Kraków Arena", "type": "indoor", "address": "ul. Stanisława Lema 7, Kraków", "city": "Kraków", "location": {"latitude": 50.0675, "longitude": 20.0276}, "photos": []},
+  {"name": "Zakrzówek", "type": "outdoor", "address": "ul. Zakrzówek, Kraków", "city": "Kraków", "location": {"latitude": 50.0417, "longitude": 19.9265}, "photos": []},
+  {"name": "Korty Cracovii", "type": "outdoor", "address": "ul. Kałuży 1, Kraków", "city": "Kraków", "location": {"latitude": 50.0634, "longitude": 19.9245}, "photos": []}
+]

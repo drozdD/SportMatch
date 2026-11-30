@@ -1,15 +1,12 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../../constants/app_constants.dart';
 import '../../core/widgets/nav_fab.dart';
-import '../../models/venue_model.dart';
 import '../../repositories/user_repository.dart';
-import '../../repositories/venue_repository.dart';
-import '../venues/venue_sheet.dart';
 
+/// Map of events. Events are not built yet, so no markers for now.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -18,13 +15,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final _repo = VenueRepository();
   bool _myLocation = false;
 
   @override
   void initState() {
     super.initState();
-    if (kDebugMode) _repo.seedIfEmpty().catchError((_) {}); // sample data; needs the venues rules published
     _askLocation();
     UserRepository().syncVerified().catchError((_) => false); // picks up a link clicked since last launch
   }
@@ -46,29 +41,15 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          StreamBuilder<List<Venue>>(
-            stream: _repo.watchVenues(),
-            builder: (context, snapshot) {
-              final venues = snapshot.data ?? const <Venue>[];
-              return GoogleMap(
-                initialCameraPosition: const CameraPosition(
-                  target: LatLng(AppConstants.krakowLat, AppConstants.krakowLng),
-                  zoom: 12,
-                ),
-                myLocationEnabled: _myLocation,
-                myLocationButtonEnabled: false,
-                zoomControlsEnabled: false,
-                mapToolbarEnabled: false,
-                markers: {
-                  for (final v in venues)
-                    Marker(
-                      markerId: MarkerId(v.id),
-                      position: LatLng(v.location.latitude, v.location.longitude),
-                      onTap: () => showVenueSheet(context, v),
-                    ),
-                },
-              );
-            },
+          GoogleMap(
+            initialCameraPosition: const CameraPosition(
+              target: LatLng(AppConstants.krakowLat, AppConstants.krakowLng),
+              zoom: 12,
+            ),
+            myLocationEnabled: _myLocation,
+            myLocationButtonEnabled: false,
+            zoomControlsEnabled: false,
+            mapToolbarEnabled: false,
           ),
           SafeArea(
             child: Padding(

@@ -11,7 +11,6 @@ class NavFabItem {
 /// Add new destinations to [navFabItems]; screens just use `floatingActionButton: const NavFab()`.
 const navFabItems = [
   NavFabItem(Icons.person, 'Mój profil', '/profile'),
-  NavFabItem(Icons.place, 'Miejsca', '/venues'),
   NavFabItem(Icons.add_circle, 'Utwórz wydarzenie', '/event/create'),
 ];
 
